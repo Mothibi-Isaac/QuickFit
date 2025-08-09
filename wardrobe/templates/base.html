@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickFit - Your AI Fashion Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff2d75;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #20c997;
+            --gradient: linear-gradient(45deg, var(--primary), var(--secondary));
+        }
+        
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+    
+        .weather-icon-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .weather-widget {
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        #weatherTemp {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        #weatherLocation {
+            margin-bottom: 5px;
+        }
+        
+        #weatherDesc {
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        #weatherExtra {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        h1, h2, h3, h4, h5, h6, .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+        
+        .navbar {
+            background: var(--gradient);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 0.8rem 1rem;
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            color: white !important;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            margin: 0 8px;
+            padding: 8px 15px !important;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 1.05rem;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 70%;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(255, 45, 117, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #ff0a5e;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(255, 45, 117, 0.5);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-light {
+            border: 2px solid white;
+            color: white;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-light:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            background: white;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 80px;
+        }
+        
+        .footer-title {
+            font-weight: 700;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .footer-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--accent);
+        }
+        
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            margin-top: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .animated {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .wardrobe-content {
+            background: transparent;
+            min-height: calc(100vh - 200px);
+            padding: 40px 0;
+        }
+        
+        .recommendations-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 300px;
+        }
+        
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.2rem rgba(255, 45, 117, 0.25);
+        }
+        
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.2rem rgba(255, 45, 117, 0.25);
+        }
+        
+        .clothing-item {
+            position: relative;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .clothing-item:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        
+        .clothing-item.selected {
+            border-color: var(--primary);
+            background: rgba(106, 17, 203, 0.1);
+        }
+        
+        .clothing-placeholder {
+            width: 150px;
+            height: 200px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 3rem;
+        }
+        
+        .clothing-image {
+            width: 150px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .outfit-display {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .hero-section {
+            background: var(--gradient);
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        
+        .social-post {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .social-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .social-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+
+        /* Enhanced Wardrobe Modal Styles */
+        .add-clothing-modal {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content-custom {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(107, 114, 128, 0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+
+        .step.active {
+            background: var(--accent);
+        }
+
+        .step.completed {
+            background: var(--success);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--accent);
+            background: rgba(255, 45, 117, 0.1);
+        }
+
+        .checkbox-item input:checked + span {
+            color: var(--accent);
+        }
+
+        .image-upload-area {
+            border: 2px dashed rgba(139, 92, 246, 0.5);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(55, 65, 81, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(255, 45, 117, 0.1);
+        }
+
+        .prediction-result {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .outfit-item {
+            text-align: center;
+            padding: 15px;
+            margin: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .outfit-item img {
+            width: 100px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .share-buttons {
+            margin-top: 20px;
+        }
+
+        .share-buttons button {
+            margin: 5px;
+        }
+
+        .badge.bg-warning {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 0.7rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showTab('home')">
+                <i class="fas fa-tshirt"></i>QuickFit
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('wardrobe')">
+                            <i class="fas fa-closet me-1"></i> Wardrobe
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('online')">
+                            <i class="fas fa-shopping-bag me-1"></i> Online Store
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('social')">
+                            <i class="fas fa-users me-1"></i> Social Feed
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('generator')">
+                            <i class="fas fa-magic me-1"></i> Generate Outfit
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showTab('profile')">
+                            <i class="fas fa-user me-1"></i> Profile
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="wardrobe-content">
+        <!-- Home Tab -->
+        <div id="home" class="tab-content active">
+            <div class="hero-section">
+                <div class="container">
+                    <h1 class="hero-title">Welcome to QuickFit</h1>
+                    <p class="hero-subtitle">Your AI-powered fashion assistant that creates perfect outfits</p>
+                    <button class="btn btn-primary btn-lg me-3" onclick="showTab('generator')">Generate Outfit</button>
+                    <button class="btn btn-outline-light btn-lg" onclick="showTab('wardrobe')">View Wardrobe</button>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="feature-icon fas fa-brain"></i>
+                                <h4>AI-Powered</h4>
+                                <p>Smart recommendations based on weather, occasion, and your personal style.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="feature-icon fas fa-cloud-sun"></i>
+                                <h4>Weather Smart</h4>
+                                <p>Outfit suggestions that match the current weather conditions perfectly.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="feature-icon fas fa-users"></i>
+                                <h4>Social Community</h4>
+                                <p>Share your outfits and get inspired by the fashion community.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wardrobe Tab -->
+        <div id="wardrobe" class="tab-content">
+            <div class="container">
+                <!-- Header with Weather and Add Button -->
+                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-4 shadow-xl border border-white/20" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-tshirt text-purple-400 fs-2 me-3" style="color: #a855f7;"></i>
+                            <h2 class="mb-0 text-transparent bg-clip-text" style="background: linear-gradient(45deg, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">My Wardrobe</h2>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div id="weather-display" class="bg-indigo-600/40 rounded-lg px-3 py-2 text-white d-none d-md-block" style="background: rgba(79, 70, 229, 0.4); border: 1px solid rgba(79, 70, 229, 0.3);">
+                                <i class="fas fa-cloud-sun me-2 text-warning"></i>
+                                Loading weather...
+                            </div>
+                            <button onclick="openAddClothingModal()" class="btn btn-primary d-flex align-items-center gap-2">
+                                <i class="fas fa-plus"></i>
+                                <span class="d-none d-md-inline">Add Clothing</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="d-flex justify-content-center mb-4">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-outline-primary active" onclick="filterClothing('all')">All Items</button>
+                        <button class="btn btn-outline-primary" onclick="filterClothing('tops')">Tops</button>
+                        <button class="btn btn-outline-primary" onclick="filterClothing('bottoms')">Bottoms</button>
+                        <button class="btn btn-outline-primary" onclick="filterClothing('shoes')">Shoes</button>
+                        <button class="btn btn-outline-primary" onclick="filterClothing('accessories')">Accessories</button>
+                    </div>
+                </div>
+                
+                <!-- Wardrobe Items Grid -->
+                <div class="row" id="wardrobeItems">
+                    <!-- Items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Online Store Tab -->
+        <div id="online" class="tab-content">
+            <div class="container">
+                <h2 class="mb-4">Online Store</h2>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Browse our collection. Click "Try with My Wardrobe" to see how items would look with your existing clothes.
+                </div>
+                
+                <div class="row" id="onlineItems">
+                    <!-- Online store items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Feed Tab -->
+        <div id="social" class="tab-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-8 mx-auto">
+                        <h2 class="mb-4">Social Feed</h2>
+                        <div id="socialFeed">
+                            <!-- Social posts will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outfit Generator Tab -->
+        <div id="generator" class="tab-content">
+            <div class="container">
+                <h2 class="mb-4">Generate Outfit</h2>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="weather-widget">
+                            <div class="weather-icon" id="weatherIcon">
+                                <i class="fas fa-sun"></i>
+                            </div>
+                            <h5 id="weatherLocation">Detecting your location...</h5>
+                            <div id="weatherDetails">
+                                <h1 id="weatherTemp">--°C</h1>
+                                <p id="weatherDesc">--</p>
+                                <p id="weatherExtra">Humidity: --% | Wind: -- km/h</p>
+                            </div>
+                            <button id="refreshLocation" class="btn btn-sm btn-link mt-2" onclick="getLocation()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Preferences</h5>
+                                <form id="outfitForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Occasion</label>
+                                        <select class="form-select" id="occasion">
+                                            <option value="casual">Casual</option>
+                                            <option value="business">Business</option>
+                                            <option value="formal">Formal</option>
+                                            <option value="party">Party</option>
+                                            <option value="sport">Sport</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Style Preference</label>
+                                        <select class="form-select" id="style">
+                                            <option value="classic">Classic</option>
+                                            <option value="trendy">Trendy</option>
+                                            <option value="bohemian">Bohemian</option>
+                                            <option value="minimalist">Minimalist</option>
+                                            <option value="edgy">Edgy</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Color Preference</label>
+                                        <select class="form-select" id="color">
+                                            <option value="any">Any Color</option>
+                                            <option value="warm">Warm Colors</option>
+                                            <option value="cool">Cool Colors</option>
+                                            <option value="neutral">Neutral Colors</option>
+                                            <option value="bright">Bright Colors</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" class="btn btn-primary w-100" onclick="generateOutfit()">
+                                        <i class="fas fa-magic me-2"></i>Generate Outfit
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-8">
+                        <div class="recommendations-card">
+                            <h5 class="mb-4">Your Generated Outfit</h5>
+                            <div id="generatedOutfit" class="text-center">
+                                <p class="text-muted">Click "Generate Outfit" to see your personalized recommendation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile" class="tab-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-8 mx-auto">
+                        <h2 class="mb-4">Profile Settings</h2>
+                        
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-center mb-4">
+                                    <div class="social-avatar mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2rem;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <h4 id="profileName">Fashion Enthusiast</h4>
+                                    <p class="text-muted">Style Creator</p>
+                                </div>
+                                
+                                <form id="profileForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">First Name</label>
+                                            <input type="text" class="form-control" id="firstName" name="first_name" value="Fashion">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" id="lastName" name="last_name" value="Enthusiast">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email" name="email" value="fashion@quickfit.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Location</label>
+                                        <input type="text" class="form-control" id="location" name="location" value="New York, NY">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Style Preferences</label>
+                                        <select class="form-select" multiple id="stylePreferences" name="style_preferences">
+                                            <option value="classic" selected>Classic</option>
+                                            <option value="trendy" selected>Trendy</option>
+                                            <option value="minimalist">Minimalist</option>
+                                            <option value="bohemian">Bohemian</option>
+                                            <option value="edgy">Edgy</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Add Clothing Modal -->
+    <div id="addClothingModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content modal-content-custom">
+                <div class="modal-header border-0">
+                    <div class="step-indicator w-100">
+                        <div class="step active" id="step1Indicator">1</div>
+                        <div class="step" id="step2Indicator">2</div>
+                        <div class="step" id="step3Indicator">3</div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addClothingForm" enctype="multipart/form-data">
+                        <!-- Step 1: Clothing Options -->
+                        <div id="step1" class="step-content">
+                            <div class="text-center mb-4">
+                                <h3 class="text-white mb-3">Step 1: What type of clothing is this?</h3>
+                                <p class="text-muted">Select the possible options to help our AI predict more accurately</p>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label text-white">Possible Clothing Types</label>
+                                <div class="checkbox-grid">
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="T-shirt" class="me-2">
+                                        <span>T-shirt</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Shirt" class="me-2">
+                                        <span>Shirt</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Blouse" class="me-2">
+                                        <span>Blouse</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Sweater" class="me-2">
+                                        <span>Sweater</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Jeans" class="me-2">
+                                        <span>Jeans</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Pants" class="me-2">
+                                        <span>Pants</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Shorts" class="me-2">
+                                        <span>Shorts</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Skirt" class="me-2">
+                                        <span>Skirt</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Dress" class="me-2">
+                                        <span>Dress</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Jacket" class="me-2">
+                                        <span>Jacket</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Coat" class="me-2">
+                                        <span>Coat</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Sneakers" class="me-2">
+                                        <span>Sneakers</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Boots" class="me-2">
+                                        <span>Boots</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Sandals" class="me-2">
+                                        <span>Sandals</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Hat" class="me-2">
+                                        <span>Hat</span>
+                                    </label>
+                                    <label class="checkbox-item text-white">
+                                        <input type="checkbox" name="possible_types" value="Scarf" class="me-2">
+                                        <span>Scarf</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Upload Image -->
+                        <div id="step2" class="step-content" style="display: none;">
+                            <div class="text-center mb-4">
+                                <h3 class="text-white mb-3">Step 2: Upload Clothing Image</h3>
+                                <p class="text-muted">Upload a clear image of your clothing item</p>
+                            </div>
+                            
+                            <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('clothingImage').click()">
+                                <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-purple-400" style="color: #a855f7;"></i>
+                                <h5 class="text-white">Click to upload image</h5>
+                                <p class="text-muted">or drag and drop</p>
+                                <input type="file" id="clothingImage" name="clothing_image" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                            </div>
+                            
+                            <div id="imagePreviewContainer" class="text-center mt-3" style="display: none;">
+                                <img id="imagePreview" src="#" alt="Preview" class="img-fluid rounded" style="max-height: 300px;">
+                                <button type="button" class="btn btn-danger btn-sm mt-2" onclick="removeImage()">
+                                    <i class="fas fa-trash me-1"></i>Remove Image
+                                </button>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-light" onclick="prevStep(1)">Back</button>
+                                <button type="button" class="btn btn-primary" id="nextStep2Btn" disabled onclick="nextStep(3)">Next</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Confirm Details -->
+                        <div id="step3" class="step-content" style="display: none;">
+                            <div class="text-center mb-4">
+                                <h3 class="text-white mb-3">Step 3: Confirm Details</h3>
+                                <p class="text-muted">Review and confirm your clothing item details</p>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div id="finalImagePreview" class="text-center">
+                                        <img id="finalImage" src="#" alt="Preview" class="img-fluid rounded" style="max-height: 300px;">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">Clothing Type</label>
+                                        <input type="text" class="form-control bg-dark text-white" id="finalClothingType" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">Color</label>
+                                        <input type="text" class="form-control bg-dark text-white" id="finalColor" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">Season</label>
+                                        <input type="text" class="form-control bg-dark text-white" id="finalSeason" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">Notes</label>
+                                        <textarea class="form-control bg-dark text-white" id="clothingNotes" rows="3" placeholder="Add any notes about this item..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-light" onclick="prevStep(2)">Back</button>
+                                <button type="button" class="btn btn-success" onclick="saveClothingItem()">
+                                    <i class="fas fa-check me-1"></i>Save Item
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outfit Share Modal -->
+    <div class="modal fade" id="shareOutfitModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Share Your Outfit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Caption</label>
+                        <textarea class="form-control" id="outfitCaption" rows="3" placeholder="Tell everyone about your outfit..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tags</label>
+                        <input type="text" class="form-control" id="outfitTags" placeholder="#fashion #outfit #style">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="shareOutfit()">Share Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h4 class="footer-title">QuickFit</h4>
+                    <p>Your AI-powered fashion assistant that helps you create perfect outfits for any occasion.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50" onclick="showTab('home')">Home</a></li>
+                        <li><a href="#" class="text-white-50" onclick="showTab('wardrobe')">Wardrobe</a></li>
+                        <li><a href="#" class="text-white-50" onclick="showTab('generator')">Outfit Generator</a></li>
+                        <li><a href="#" class="text-white-50" onclick="showTab('online')">Online Store</a></li>
+                        <li><a href="#" class="text-white-50" onclick="showTab('social')">Social Feed</a></li>
+                        <li><a href="#" class="text-white-50" onclick="showTab('profile')">Profile</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h4 class="footer-title">Support</h4>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">FAQ</a></li>
+                        <li><a href="#" class="text-white-50">Contact Us</a></li>
+                        <li><a href="#" class="text-white-50">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white-50">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h4 class="footer-title">Newsletter</h4>
+                    <p>Subscribe to get updates on new features and fashion tips.</p>
+                    <form class="mt-3">
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Your email">
+                            <button class="btn btn-primary" type="submit">Subscribe</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 QuickFit. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const weatherAPI = {
+            key: "5958138e72172488638e60d08ce1cbdf",
+            base: "https://api.openweathermap.org/data/2.5/",
+            units: "metric"
+        };
+
+        // Get weather by coordinates
+        async function fetchWeatherByCoords(lat, lon) {
+            try {
+                const response = await fetch(
+                    `${weatherAPI.base}weather?lat=${lat}&lon=${lon}&units=${weatherAPI.units}&appid=${weatherAPI.key}`
+                );
+                const data = await response.json();
+                updateWeatherUI(data);
+            } catch (error) {
+                console.error("Weather API Error:", error);
+                showWeatherError();
+            }
+        }
+
+        function updateWeatherUI(data) {
+            const weatherIcon = document.getElementById("weatherIcon");
+            const iconCode = data.weather[0].icon;
+            
+            weatherIcon.innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}@2x.png" alt="${data.weather[0].description}" class="weather-icon-img">`;
+            
+            document.getElementById("weatherLocation").textContent = `${data.name}, ${data.sys.country}`;
+            document.getElementById("weatherTemp").textContent = `${Math.round(data.main.temp)}°C`;
+            document.getElementById("weatherDesc").textContent = data.weather[0].main;
+            document.getElementById("weatherExtra").innerHTML = `
+                Humidity: ${data.main.humidity}% | Wind: ${Math.round(data.wind.speed * 3.6)} km/h
+            `;
+
+            // Update wardrobe weather display
+            const wardrobeWeather = document.getElementById('weather-display');
+            if (wardrobeWeather) {
+                wardrobeWeather.innerHTML = `
+                    <i class="fas fa-cloud-sun me-2 text-warning"></i>
+                    ${Math.round(data.main.temp)}°C • ${data.weather[0].main}
+                `;
+            }
+        }
+
+        function showWeatherError() {
+            document.getElementById("weatherLocation").textContent = "Weather unavailable";
+            document.getElementById("weatherDetails").innerHTML = `
+                <p class="text-muted">Could not load weather data</p>
+            `;
+        }
+
+        // Geolocation functions
+        function getLocation() {
+            if (navigator.geolocation) {
+                document.getElementById("weatherLocation").textContent = "Detecting your location...";
+                navigator.geolocation.getCurrentPosition(
+                    showPosition, 
+                    handleLocationError,
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            } else {
+                showWeatherError();
+            }
+        }
+
+        function showPosition(position) {
+            fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
+        }
+
+        function handleLocationError(error) {
+            console.error("Geolocation Error:", error);
+            showWeatherError();
+        }
+
+        // Sample data for the application
+        const sampleClothing = [
+            // Shoes (3 pairs)
+            { 
+                id: 1, 
+                type: 'White Sneakers', 
+                category: 'shoes', 
+                color: 'white', 
+                image: 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 2, 
+                type: 'Black Boots', 
+                category: 'shoes', 
+                color: 'black', 
+                image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 3, 
+                type: 'Brown Sandals', 
+                category: 'shoes', 
+                color: 'brown', 
+                image: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Hoodies (2)
+            { 
+                id: 4, 
+                type: 'Black Hoodie', 
+                category: 'tops', 
+                color: 'black', 
+                image: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 5, 
+                type: 'Gray Hoodie', 
+                category: 'tops', 
+                color: 'gray', 
+                image: 'https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Jeans (2)
+            { 
+                id: 6, 
+                type: 'Blue Jeans', 
+                category: 'bottoms', 
+                color: 'blue', 
+                image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 7, 
+                type: 'Black Jeans', 
+                category: 'bottoms', 
+                color: 'black', 
+                image: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Shorts (2)
+            { 
+                id: 8, 
+                type: 'Khaki Shorts', 
+                category: 'bottoms', 
+                color: 'khaki', 
+                image: 'https://images.unsplash.com/photo-1604176354204-9268737828e4?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 9, 
+                type: 'Denim Shorts', 
+                category: 'bottoms', 
+                color: 'blue', 
+                image: 'https://images.unsplash.com/photo-1601944179066-29786cb9d32a?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Caps (2)
+            { 
+                id: 10, 
+                type: 'Black Cap', 
+                category: 'accessories', 
+                color: 'black', 
+                image: 'https://images.unsplash.com/photo-1534215754734-18e55d13e346?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 11, 
+                type: 'White Cap', 
+                category: 'accessories', 
+                color: 'white', 
+                image: 'https://images.unsplash.com/photo-1575428652377-a2d80e2277fc?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Jackets (3)
+            { 
+                id: 12, 
+                type: 'Leather Jacket', 
+                category: 'tops', 
+                color: 'brown', 
+                image: 'https://images.unsplash.com/photo-1603210118786-9e4d0a9a2e5d?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 13, 
+                type: 'Denim Jacket', 
+                category: 'tops', 
+                color: 'blue', 
+                image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 14, 
+                type: 'Bomber Jacket', 
+                category: 'tops', 
+                color: 'black', 
+                image: 'https://images.unsplash.com/photo-1525450824786-227cbef70799?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Shirts (2)
+            { 
+                id: 15, 
+                type: 'White Shirt', 
+                category: 'tops', 
+                color: 'white', 
+                image: 'https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 16, 
+                type: 'Blue Shirt', 
+                category: 'tops', 
+                color: 'blue', 
+                image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+
+            // Sunglasses (2)
+            { 
+                id: 17, 
+                type: 'Black Sunglasses', 
+                category: 'accessories', 
+                color: 'black', 
+                image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            },
+            { 
+                id: 18, 
+                type: 'Gaming Glasses', 
+                category: 'accessories', 
+                color: 'amber', 
+                description: 'Blue light blocking gaming glasses',
+                image: 'https://images.unsplash.com/photo-1556306535-38febf6782e7?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&h=200&q=80' 
+            }
+        ];
+
+        // Online store items
+        const onlineStoreItems = [
+            { 
+                id: 101, 
+                name: 'Designer Denim Jacket', 
+                category: 'tops', 
+                color: 'blue', 
+                price: 89.99,
+                image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=400&q=80' 
+            },
+            { 
+                id: 102, 
+                name: 'Premium Leather Boots', 
+                category: 'shoes', 
+                color: 'brown', 
+                price: 129.99,
+                image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=400&q=80' 
+            },
+            { 
+                id: 103, 
+                name: 'Silk Patterned Blouse', 
+                category: 'tops', 
+                color: 'red', 
+                price: 59.99,
+                image: 'https://images.unsplash.com/photo-1525450824786-227cbef70799?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=400&q=80' 
+            },
+            { 
+                id: 104, 
+                name: 'Designer Handbag', 
+                category: 'accessories', 
+                color: 'black', 
+                price: 199.99,
+                image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&h=400&q=80' 
+            }
+        ];
+
+        const sampleOutfits = [
+            {
+                id: 1,
+                items: [
+                    { id: 1, type: 'T-shirt', category: 'tops', color: 'blue' },
+                    { id: 2, type: 'Jeans', category: 'bottoms', color: 'blue' },
+                    { id: 3, type: 'Sneakers', category: 'shoes', color: 'white' }
+                ],
+                occasion: 'casual',
+                style: 'classic',
+                likes: 24,
+                comments: 5,
+                user: { name: 'Fashionista', avatar: 'FS' }
+            },
+            {
+                id: 2,
+                items: [
+                    { id: 4, type: 'Blouse', category: 'tops', color: 'pink' },
+                    { id: 5, type: 'Skirt', category: 'bottoms', color: 'black' },
+                    { id: 8, type: 'Boots', category: 'shoes', color: 'black' }
+                ],
+                occasion: 'business',
+                style: 'trendy',
+                likes: 42,
+                comments: 8,
+                user: { name: 'StyleGuru', avatar: 'SG' }
+            }
+        ];
+
+        // Current state
+        let currentTab = 'home';
+        let clothingItems = [...sampleClothing];
+        let outfits = [...sampleOutfits];
+        let currentStep = 1;
+        let selectedImage = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadWardrobeItems();
+            loadSocialFeed();
+            loadOnlineStore();
+            getLocation(); // Initialize weather
+            
+            // Set up profile form submission
+            document.getElementById('profileForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveProfile();
+            });
+        });
+
+        // Tab navigation
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            currentTab = tabId;
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+         // Find the nav link that corresponds to this tab and make it active
+const navLinks = document.querySelectorAll('.nav-link');
+for (let link of navLinks) {
+    if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(tabId)) {
+        link.classList.add('active');
+    }
+}
+
+// Special handling for specific tabs
+if (tabId === 'wardrobe') {
+    loadWardrobeItems();
+} else if (tabId === 'online') {
+    loadOnlineStore();
+} else if (tabId === 'social') {
+    loadSocialFeed();
+} else if (tabId === 'generator') {
+    // Refresh weather data when generator tab is opened
+    getLocation();
+}
+}
+
+// Load wardrobe items
+function loadWardrobeItems() {
+const container = document.getElementById('wardrobeItems');
+container.innerHTML = '';
+
+if (clothingItems.length === 0) {
+    container.innerHTML = `
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-tshirt fa-3x mb-3 text-muted"></i>
+            <h4 class="mb-3">Your wardrobe is empty</h4>
+            <p class="text-muted mb-4">Add some clothing items to get started</p>
+            <button class="btn btn-primary" onclick="openAddClothingModal()">
+                <i class="fas fa-plus me-2"></i>Add Clothing
+            </button>
+        </div>
+    `;
+    return;
+}
+
+// Create cards for each clothing item
+clothingItems.forEach(item => {
+    const itemElement = document.createElement('div');
+    itemElement.className = 'col-lg-3 col-md-4 col-sm-6 mb-4';
+    itemElement.innerHTML = `
+        <div class="clothing-item" data-id="${item.id}" data-category="${item.category}">
+            <div class="position-relative">
+                <img src="${item.image}" alt="${item.type}" class="clothing-image">
+                <span class="badge bg-primary position-absolute top-0 end-0">${item.category}</span>
+            </div>
+            <div class="mt-2 text-center">
+                <h6 class="mb-0">${item.type}</h6>
+                <small class="text-muted">${item.color}</small>
+            </div>
+        </div>
+    `;
+    container.appendChild(itemElement);
+});
+}
+
+// Load online store items
+function loadOnlineStore() {
+const container = document.getElementById('onlineItems');
+container.innerHTML = '';
+
+onlineStoreItems.forEach(item => {
+    const itemElement = document.createElement('div');
+    itemElement.className = 'col-lg-3 col-md-4 col-sm-6 mb-4';
+    itemElement.innerHTML = `
+        <div class="card h-100">
+            <img src="${item.image}" class="card-img-top" alt="${item.name}">
+            <div class="card-body">
+                <h5 class="card-title">${item.name}</h5>
+                <p class="card-text">$${item.price.toFixed(2)}</p>
+            </div>
+            <div class="card-footer bg-white border-0">
+                <button class="btn btn-sm btn-outline-primary w-100" onclick="addToWardrobe(${item.id})">
+                    <i class="fas fa-plus me-1"></i>Add to Wardrobe
+                </button>
+                <button class="btn btn-sm btn-primary w-100 mt-2" onclick="tryWithWardrobe(${item.id})">
+                    <i class="fas fa-magic me-1"></i>Try with My Wardrobe
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(itemElement);
+});
+}
+
+// Load social feed
+function loadSocialFeed() {
+const container = document.getElementById('socialFeed');
+container.innerHTML = '';
+
+if (outfits.length === 0) {
+    container.innerHTML = `
+        <div class="text-center py-5">
+            <i class="fas fa-users fa-3x mb-3 text-muted"></i>
+            <h4 class="mb-3">No posts yet</h4>
+            <p class="text-muted">Be the first to share an outfit!</p>
+        </div>
+    `;
+    return;
+}
+
+// Create social posts
+outfits.forEach(outfit => {
+    const postElement = document.createElement('div');
+    postElement.className = 'social-post';
+    postElement.innerHTML = `
+        <div class="social-header">
+            <div class="social-avatar">${outfit.user.avatar}</div>
+            <div>
+                <h5 class="mb-0">${outfit.user.name}</h5>
+                <small class="text-muted">${outfit.occasion} • ${outfit.style}</small>
+            </div>
+        </div>
+        <div class="d-flex justify-content-center flex-wrap">
+            ${outfit.items.map(item => `
+                <div class="outfit-item">
+                    <img src="${clothingItems.find(i => i.id === item.id)?.image || 'https://via.placeholder.com/100x120'}" alt="${item.type}">
+                    <p class="mb-0 mt-2">${item.type}</p>
+                    <small class="text-muted">${item.color}</small>
+                </div>
+            `).join('')}
+        </div>
+        <div class="mt-3 d-flex justify-content-between">
+            <div>
+                <button class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-heart me-1"></i>${outfit.likes}
+                </button>
+                <button class="btn btn-sm btn-outline-secondary ms-2">
+                    <i class="fas fa-comment me-1"></i>${outfit.comments}
+                </button>
+            </div>
+            <button class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-share-alt me-1"></i>Share
+            </button>
+        </div>
+    `;
+    container.appendChild(postElement);
+});
+}
+
+// Add to wardrobe from online store
+function addToWardrobe(itemId) {
+const item = onlineStoreItems.find(i => i.id === itemId);
+if (item) {
+    // Create a new clothing item from the online store item
+    const newItem = {
+        id: clothingItems.length > 0 ? Math.max(...clothingItems.map(i => i.id)) + 1 : 1,
+        type: item.name,
+        category: item.category,
+        color: item.color,
+        image: item.image
+    };
+    
+    clothingItems.push(newItem);
+    showNotification(`Added ${item.name} to your wardrobe!`, 'success');
+    loadWardrobeItems();
+}
+}
+
+// Try online item with wardrobe
+function tryWithWardrobe(itemId) {
+const item = onlineStoreItems.find(i => i.id === itemId);
+if (item) {
+    showTab('generator');
+    showNotification(`Now generating outfits with ${item.name}...`, 'info');
+    
+    // Simulate adding the item to the generator
+    setTimeout(() => {
+        generateOutfit();
+    }, 1000);
+}
+}
+
+// Generate an outfit
+function generateOutfit() {
+const occasion = document.getElementById('occasion').value;
+const style = document.getElementById('style').value;
+const color = document.getElementById('color').value;
+
+// Show loading state
+const outfitContainer = document.getElementById('generatedOutfit');
+outfitContainer.innerHTML = `
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary mb-3"></div>
+        <p>Creating your perfect outfit...</p>
+    </div>
+`;
+
+// Simulate AI processing time
+setTimeout(() => {
+    // Get random items from wardrobe
+    const tops = clothingItems.filter(item => item.category === 'tops');
+    const bottoms = clothingItems.filter(item => item.category === 'bottoms');
+    const shoes = clothingItems.filter(item => item.category === 'shoes');
+    const accessories = clothingItems.filter(item => item.category === 'accessories');
+    
+    if (tops.length === 0 || bottoms.length === 0 || shoes.length === 0) {
+        outfitContainer.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h4>Not enough items</h4>
+                <p class="text-muted">You need at least one top, bottom, and shoes to generate an outfit.</p>
+                <button class="btn btn-primary mt-2" onclick="showTab('wardrobe')">
+                    <i class="fas fa-closet me-2"></i>Go to Wardrobe
+                </button>
+            </div>
+        `;
+        return;
+    }
+    
+    // Random selection
+    const selectedTop = tops[Math.floor(Math.random() * tops.length)];
+    const selectedBottom = bottoms[Math.floor(Math.random() * bottoms.length)];
+    const selectedShoes = shoes[Math.floor(Math.random() * shoes.length)];
+    const selectedAccessory = accessories.length > 0 
+        ? accessories[Math.floor(Math.random() * accessories.length)] 
+        : null;
+    
+    // Create outfit display
+    outfitContainer.innerHTML = `
+        <div class="outfit-display">
+            <h4 class="mb-4">Your ${occasion} Outfit</h4>
+            <div class="d-flex justify-content-center flex-wrap">
+                <div class="outfit-item mx-2">
+                    <img src="${selectedTop.image}" alt="${selectedTop.type}">
+                    <p class="mb-0 mt-2">${selectedTop.type}</p>
+                    <small class="text-muted">${selectedTop.color}</small>
+                </div>
+                <div class="outfit-item mx-2">
+                    <img src="${selectedBottom.image}" alt="${selectedBottom.type}">
+                    <p class="mb-0 mt-2">${selectedBottom.type}</p>
+                    <small class="text-muted">${selectedBottom.color}</small>
+                </div>
+                <div class="outfit-item mx-2">
+                    <img src="${selectedShoes.image}" alt="${selectedShoes.type}">
+                    <p class="mb-0 mt-2">${selectedShoes.type}</p>
+                    <small class="text-muted">${selectedShoes.color}</small>
+                </div>
+                ${selectedAccessory ? `
+                <div class="outfit-item mx-2">
+                    <img src="${selectedAccessory.image}" alt="${selectedAccessory.type}">
+                    <p class="mb-0 mt-2">${selectedAccessory.type}</p>
+                    <small class="text-muted">${selectedAccessory.color}</small>
+                </div>
+                ` : ''}
+            </div>
+            <div class="share-buttons mt-4">
+                <button class="btn btn-outline-primary" onclick="saveOutfit()">
+                    <i class="fas fa-save me-1"></i>Save Outfit
+                </button>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#shareOutfitModal">
+                    <i class="fas fa-share-alt me-1"></i>Share
+                </button>
+            </div>
+        </div>
+    `;
+}, 1500);
+}
+
+// Save generated outfit
+function saveOutfit() {
+showNotification('Outfit saved to your collection!', 'success');
+}
+
+// Share outfit
+function shareOutfit() {
+const caption = document.getElementById('outfitCaption').value;
+const tags = document.getElementById('outfitTags').value;
+
+// Create a new social post
+const newOutfit = {
+    id: outfits.length > 0 ? Math.max(...outfits.map(o => o.id)) + 1 : 1,
+    items: [
+        { id: 1, type: 'White T-shirt', category: 'tops', color: 'white' },
+        { id: 6, type: 'Blue Jeans', category: 'bottoms', color: 'blue' },
+        { id: 1, type: 'White Sneakers', category: 'shoes', color: 'white' }
+    ],
+    occasion: 'casual',
+    style: 'classic',
+    likes: 0,
+    comments: 0,
+    user: { name: 'You', avatar: 'Y' }
+};
+
+outfits.unshift(newOutfit);
+showNotification('Outfit shared successfully!', 'success');
+document.getElementById('shareOutfitModal').querySelector('.btn-close').click();
+loadSocialFeed();
+}
+
+// Filter clothing items
+function filterClothing(category) {
+// Update active button
+document.querySelectorAll('.btn-group .btn').forEach(btn => {
+    btn.classList.remove('active');
+});
+event.target.classList.add('active');
+
+if (category === 'all') {
+    loadWardrobeItems();
+    return;
+}
+
+// Filter items
+const container = document.getElementById('wardrobeItems');
+container.innerHTML = '';
+
+const filteredItems = clothingItems.filter(item => item.category === category);
+if (filteredItems.length === 0) {
+    container.innerHTML = `
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-tshirt fa-3x mb-3 text-muted"></i>
+            <h4 class="mb-3">No ${category} items</h4>
+            <p class="text-muted">Add some ${category} to your wardrobe</p>
+            <button class="btn btn-primary mt-2" onclick="openAddClothingModal()">
+                <i class="fas fa-plus me-2"></i>Add ${category.charAt(0).toUpperCase() + category.slice(1)}
+            </button>
+        </div>
+    `;
+    return;
+}
+
+// Display filtered items
+filteredItems.forEach(item => {
+    const itemElement = document.createElement('div');
+    itemElement.className = 'col-lg-3 col-md-4 col-sm-6 mb-4';
+    itemElement.innerHTML = `
+        <div class="clothing-item" data-id="${item.id}" data-category="${item.category}">
+            <div class="position-relative">
+                <img src="${item.image}" alt="${item.type}" class="clothing-image">
+                <span class="badge bg-primary position-absolute top-0 end-0">${item.category}</span>
+            </div>
+            <div class="mt-2 text-center">
+                <h6 class="mb-0">${item.type}</h6>
+                <small class="text-muted">${item.color}</small>
+            </div>
+        </div>
+    `;
+    container.appendChild(itemElement);
+});
+}
+
+// Open add clothing modal
+function openAddClothingModal() {
+const modal = new bootstrap.Modal(document.getElementById('addClothingModal'));
+modal.show();
+resetModalSteps();
+}
+
+// Reset modal to step 1
+function resetModalSteps() {
+currentStep = 1;
+document.getElementById('step1').style.display = 'block';
+document.getElementById('step2').style.display = 'none';
+document.getElementById('step3').style.display = 'none';
+
+document.getElementById('step1Indicator').classList.add('active');
+document.getElementById('step2Indicator').classList.remove('active');
+document.getElementById('step3Indicator').classList.remove('active');
+
+document.getElementById('step1Indicator').classList.remove('completed');
+document.getElementById('step2Indicator').classList.remove('completed');
+document.getElementById('step3Indicator').classList.remove('completed');
+
+// Reset form elements
+document.querySelectorAll('input[name="possible_types"]').forEach(checkbox => {
+    checkbox.checked = false;
+});
+document.getElementById('imagePreviewContainer').style.display = 'none';
+document.getElementById('nextStep2Btn').disabled = true;
+selectedImage = null;
+}
+
+// Navigate between steps in modal
+function nextStep(step) {
+document.getElementById(`step${currentStep}`).style.display = 'none';
+document.getElementById(`step${step}`).style.display = 'block';
+document.getElementById(`step${currentStep}Indicator`).classList.remove('active');
+document.getElementById(`step${currentStep}Indicator`).classList.add('completed');
+document.getElementById(`step${step}Indicator`).classList.add('active');
+currentStep = step;
+
+// For step 3, simulate AI analysis
+if (step === 3) {
+    document.getElementById('finalImage').src = selectedImage;
+    
+    // Simulate AI analysis
+    document.getElementById('finalClothingType').value = 'Analyzing...';
+    document.getElementById('finalColor').value = 'Analyzing...';
+    document.getElementById('finalSeason').value = 'Analyzing...';
+    
+    setTimeout(() => {
+        document.getElementById('finalClothingType').value = 'T-shirt';
+        document.getElementById('finalColor').value = 'White';
+        document.getElementById('finalSeason').value = 'All seasons';
+    }, 1500);
+}
+}
+
+function prevStep(step) {
+document.getElementById(`step${currentStep}`).style.display = 'none';
+document.getElementById(`step${step}`).style.display = 'block';
+document.getElementById(`step${currentStep}Indicator`).classList.remove('active');
+document.getElementById(`step${step}Indicator`).classList.add('active');
+currentStep = step;
+}
+
+// Handle image upload
+function handleImageUpload(event) {
+const file = event.target.files[0];
+if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        selectedImage = e.target.result;
+        document.getElementById('imagePreview').src = selectedImage;
+        document.getElementById('imagePreviewContainer').style.display = 'block';
+        document.getElementById('imageUploadArea').style.display = 'none';
+        document.getElementById('nextStep2Btn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+}
+}
+
+// Remove uploaded image
+function removeImage() {
+document.getElementById('clothingImage').value = '';
+document.getElementById('imagePreviewContainer').style.display = 'none';
+document.getElementById('imageUploadArea').style.display = 'block';
+document.getElementById('nextStep2Btn').disabled = true;
+selectedImage = null;
+}
+
+// Save new clothing item
+function saveClothingItem() {
+const type = document.getElementById('finalClothingType').value;
+const color = document.getElementById('finalColor').value;
+const notes = document.getElementById('clothingNotes').value;
+
+// Create new clothing item
+const newItem = {
+    id: clothingItems.length > 0 ? Math.max(...clothingItems.map(i => i.id)) + 1 : 1,
+    type: type,
+    category: type.toLowerCase().includes('pant') || type.toLowerCase().includes('jean') || type.toLowerCase().includes('short') || type.toLowerCase().includes('skirt') ? 'bottoms' : 
+              type.toLowerCase().includes('shoe') || type.toLowerCase().includes('sneaker') || type.toLowerCase().includes('boot') ? 'shoes' : 
+              type.toLowerCase().includes('cap') || type.toLowerCase().includes('hat') || type.toLowerCase().includes('glass') || type.toLowerCase().includes('scarf') ? 'accessories' : 'tops',
+    color: color,
+    notes: notes,
+    image: selectedImage
+};
+
+clothingItems.push(newItem);
+showNotification(`${type} added to your wardrobe!`, 'success');
+
+// Close modal
+document.getElementById('addClothingModal').querySelector('.btn-close').click();
+
+// Refresh wardrobe
+loadWardrobeItems();
+}
+
+// Save profile changes
+function saveProfile() {
+const firstName = document.getElementById('firstName').value;
+const lastName = document.getElementById('lastName').value;
+document.getElementById('profileName').textContent = `${firstName} ${lastName}`;
+showNotification('Profile updated successfully!', 'success');
+}
+
+// Show notification
+function showNotification(message, type) {
+// Create notification element
+const notification = document.createElement('div');
+notification.className = `alert alert-${type} alert-dismissible fade show notification`;
+notification.innerHTML = `
+    ${message}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+`;
+
+// Add to DOM
+document.body.appendChild(notification);
+
+// Auto remove after 3 seconds
+setTimeout(() => {
+    notification.remove();
+}, 3000);
+}
+
+// Initialize Bootstrap components
+const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+tooltipTriggerList.map(function (tooltipTriggerEl) {
+return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Feed - QuickFit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff2d75;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #20c997;
+            --gradient: linear-gradient(45deg, var(--primary), var(--secondary));
+            --card-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+        
+        .navbar {
+            background: var(--gradient);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 0.8rem 1rem;
+        }
+        
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            color: white !important;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            margin: 0 8px;
+            padding: 8px 15px !important;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .social-header {
+            background: var(--gradient);
+            color: white;
+            padding: 40px 0;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            border: 2px dashed var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .upload-section:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .upload-btn {
+            background: var(--gradient);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            margin: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 45, 117, 0.4);
+            color: white;
+        }
+        
+        .upload-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .upload-btn:hover::before {
+            left: 100%;
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .post-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .post-header {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            margin-right: 15px;
+        }
+        
+        .username {
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 2px;
+        }
+        
+        .post-time {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+        
+        .post-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            position: relative;
+        }
+        
+        .post-overlay {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .post-content {
+            padding: 20px;
+        }
+        
+        .post-description {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .outfit-tags {
+            margin-bottom: 20px;
+        }
+        
+        .outfit-tag {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+            margin-bottom: 5px;
+            display: inline-block;
+            font-weight: 500;
+        }
+        
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .action-btn.liked {
+            color: var(--accent);
+        }
+        
+        .action-btn.liked:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+            font-size: 1.1rem;
+        }
+        
+        .rating-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .rating-value {
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .filter-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            color: var(--dark);
+            padding: 8px 20px;
+            border-radius: 25px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--gradient);
+            border-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: var(--gradient);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .upload-zone {
+            border: 3px dashed #dee2e6;
+            border-radius: 15px;
+            padding: 50px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: rgba(255, 45, 117, 0.05);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(255, 45, 117, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .floating-upload {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+        
+        .floating-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(255, 45, 117, 0.3);
+        }
+        
+        .story-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .story-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            margin-right: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .story-avatar:hover {
+            transform: scale(1.1);
+            border-color: var(--primary);
+        }
+        
+        .story-container {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 0;
+            gap: 15px;
+        }
+        
+        .story-item {
+            flex-shrink: 0;
+            text-align: center;
+        }
+        
+        .story-username {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 8px;
+            color: var(--dark);
+        }
+        
+        .trending-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .trending-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .trending-item:last-child {
+            border-bottom: none;
+        }
+        
+        .trending-hashtag {
+            color: var(--accent);
+            font-weight: 700;
+            margin-right: 10px;
+        }
+        
+        .animated-like {
+            animation: likeAnimation 0.6s ease-out;
+        }
+        
+        @keyframes likeAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #ff2d75; }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            .upload-section {
+                padding: 20px;
+            }
+            
+            .post-image {
+                height: 300px;
+            }
+            
+            .floating-upload {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-tshirt"></i>QuickFit
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-wardrobe me-1"></i> Wardrobe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-users me-1"></i> Social Feed</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-magic me-1"></i> Generate Outfit</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-user me-1"></i> Profile</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Social Header -->
+    <section class="social-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-2"><i class="fas fa-users me-3"></i>Fashion Community</h1>
+                    <p class="mb-0">Share your style, get inspired, and connect with fashion enthusiasts worldwide</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="d-flex align-items-center justify-content-md-end">
+                        <i class="fas fa-fire text-warning me-2"></i>
+                        <span class="fw-bold">1.2K Active Users</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="row">
+            <!-- Left Sidebar -->
+            <div class="col-lg-3">
+                <!-- Upload Section -->
+                <div class="upload-section text-center">
+                    <i class="fas fa-camera fa-3x text-primary mb-3"></i>
+                    <h5>Share Your Style</h5>
+                    <p class="text-muted mb-3">Show off your latest outfit or AI-generated look</p>
+                    <button class="btn upload-btn w-100" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                        <i class="fas fa-magic me-2"></i>Upload Generated Fit
+                    </button>
+                    <button class="btn upload-btn w-100" data-bs-toggle="modal" data-bs-target="#photoModal">
+                        <i class="fas fa-camera me-2"></i>Share Your Photo
+                    </button>
+                </div>
+
+                <!-- Trending Section -->
+                <div class="trending-section">
+                    <h5 class="mb-3"><i class="fas fa-fire text-warning me-2"></i>Trending Now</h5>
+                    <div class="trending-item">
+                        <span class="trending-hashtag">#SummerVibes</span>
+                        <span class="text-muted">2.4K posts</span>
+                    </div>
+                    <div class="trending-item">
+                        <span class="trending-hashtag">#StreetStyle</span>
+                        <span class="text-muted">1.8K posts</span>
+                    </div>
+                    <div class="trending-item">
+                        <span class="trending-hashtag">#AIGenerated</span>
+                        <span class="text-muted">956 posts</span>
+                    </div>
+                    <div class="trending-item">
+                        <span class="trending-hashtag">#BusinessCasual</span>
+                        <span class="text-muted">743 posts</span>
+                    </div>
+                    <div class="trending-item">
+                        <span class="trending-hashtag">#DateNight</span>
+                        <span class="text-muted">632 posts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Feed -->
+            <div class="col-lg-6">
+                <!-- Stories Section -->
+                <div class="story-section">
+                    <h6 class="mb-3">Style Stories</h6>
+                    <div class="story-container">
+                        <div class="story-item">
+                            <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Story" class="story-avatar">
+                            <div class="story-username">You</div>
+                        </div>
+                        <div class="story-item">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Story" class="story-avatar">
+                            <div class="story-username">Alex</div>
+                        </div>
+                        <div class="story-item">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Story" class="story-avatar">
+                            <div class="story-username">Sarah</div>
+                        </div>
+                        <div class="story-item">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Story" class="story-avatar">
+                            <div class="story-username">Mike</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="d-flex flex-wrap justify-content-center">
+                        <button class="btn filter-btn active" data-filter="all">All Posts</button>
+                        <button class="btn filter-btn" data-filter="ai-generated">AI Generated</button>
+                        <button class="btn filter-btn" data-filter="user-photos">User Photos</button>
+                        <button class="btn filter-btn" data-filter="trending">Trending</button>
+                        <button class="btn filter-btn" data-filter="following">Following</button>
+                    </div>
+                </div>
+
+                <!-- Posts Feed -->
+                <div class="posts-container">
+                    <!-- Post 1 - AI Generated -->
+                    <div class="post-card" data-category="ai-generated">
+                        <div class="post-header">
+                            <div class="d-flex align-items-center">
+                                <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="User" class="user-avatar">
+                                <div>
+                                    <div class="username">Emma Thompson</div>
+                                    <div class="post-time">2 hours ago</div>
+                                </div>
+                                <div class="ms-auto">
+                                    <span class="badge bg-primary">AI Generated</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="position-relative">
+                            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Outfit" class="post-image">
+                            <div class="post-overlay">
+                                <i class="fas fa-robot me-1"></i>AI Styled
+                            </div>
+                        </div>
+                        <div class="post-content">
+                            <p class="post-description">Perfect street style look generated by QuickFit AI for today's weather! Love how it combined my vintage jacket with modern accessories 🔥</p>
+                            <div class="outfit-tags">
+                                <span class="outfit-tag">#StreetStyle</span>
+                                <span class="outfit-tag">#Vintage</span>
+                                <span class="outfit-tag">#AIGenerated</span>
+                                <span class="outfit-tag">#CasualChic</span>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <div class="d-flex gap-2">
+                                <button class="action-btn like-btn" onclick="toggleLike(this)">
+                                    <i class="far fa-heart"></i> <span class="like-count">127</span>
+                                </button>
+                                <button class="action-btn">
+                                    <i class="far fa-comment"></i> 23
+                                </button>
+                                <button class="action-btn">
+                                    <i class="far fa-share"></i> Share
+                                </button>
+                            </div>
+                            <div class="rating-container">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.8</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post 2 - User Photo -->
+                    <div class="post-card" data-category="user-photos">
+                        <div class="post-header">
+                            <div class="d-flex align-items-center">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="User" class="user-avatar">
+                                <div>
+                                    <div class="username">Alex Rivera</div>
+                                    <div class="post-time">4 hours ago</div>
+                                </div>
+                                <div class="ms-auto">
+                                    <span class="badge bg-success">User Photo</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="position-relative">
+                            <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Outfit" class="post-image">
+                            <div class="post-overlay">
+                                <i class="fas fa-camera me-1"></i>Original
+                            </div>
+                        </div>
+                        <div class="post-content">
+                            <p class="post-description">Date night ready! 💕 Thanks to QuickFit's suggestions, I found the perfect balance between elegant and comfortable. What do you think?</p>
+                            <div class="outfit-tags">
+                                <span class="outfit-tag">#DateNight</span>
+                                <span class="outfit-tag">#Elegant</span>
+                                <span class="outfit-tag">#LBD</span>
+                                <span class="outfit-tag">#Classy</span>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <div class="d-flex gap-2">
+                                <button class="action-btn like-btn" onclick="toggleLike(this)">
+                                    <i class="far fa-heart"></i> <span class="like-count">89</span>
+                                </button>
+                                <button class="action-btn">
+                                    <i class="far fa-comment"></i> 15
+                                </button>
+                                <button class="action-btn">
+                                    <i class="far fa-share"></i> Share
+                                </button>
+                            </div>
+                            <div class="rating-container">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post 3 - Trending -->
+                    <div class="post-card pulse" data-category="trending">
+                        <div class="post-header">
+                            <div class="d-flex align-items-center">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="User" class="user-avatar">
+                                <div>
+                                    <div class="username">Sarah Chen</div>
+                                    <div class="post-time">6 hours ago</div>
+                                </div>
+                                <div class="ms-auto">
+                                    <span class="badge bg-warning text-dark">🔥 Trending</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="position-relative">
+                            <img src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Outfit" class="post-image">
+                            <div class="post-overlay">
+                                <i class="fas fa-fire me-1"></i>Viral
+                            </div>
+                        </div>
+                        <div class="post-content">
+                            <p class="post-description">When QuickFit AI perfectly captures your summer aesthetic! ☀️ This color combination is everything - who else is obsessed with coral and white?</p>
+                            <div class="outfit-tags">
+                                <span class="outfit-tag">#SummerVibes</span>
+                                <span class="outfit-tag">#CoralCrush</span>
+                                <span class="outfit-tag">#Minimalist</span>
+                                <span class="outfit-tag">#SunnyDays</span>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <div class="d-flex gap-2">
+                                <button class="action-btn like-btn liked" onclick="toggleLike(this)">
+                                    <i class="fas fa-heart"></i> <span class="like-count">342</span>
+                                </button>
+                                <button class="action-btn">
+                                    <i class="far fa-comment"></i> 67
+                                </button>
+                                <button class="action-btn">
+                                    <i class="far fa-share"></i> Share
+                                </button>
+                            </div>
+                            <div class="rating-container">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">4.9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-lg-3">
+                <!-- Quick Stats -->
+                <div class="card mb-4">
+                    <div class="card-body text-center">
+                        <h5>Your Stats</h5>
+                        <div class="row mt-3">
+                            <div class="col-4">
+                                <div class="h4 text-primary">23</div>
+                                <small>Posts</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="h4 text-success">156</div>
+                                <small>Followers</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="h4 text-warning">89</div>
+                                <small>Following</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suggested Users -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Suggested for You</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex align-items-center">
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="User" class="rounded-circle me-3" width="40" height="40">
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Mike Johnson</div>
+                                    <small class="text-muted">Fashion Blogger</small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary">Follow</button>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center">
+                                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="User" class="rounded-circle me-3" width="40" height="40">
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Lisa Parker</div>
+                                    <small class="text-muted">Style Influencer</small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary">Follow</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Tips -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-lightbulb text-warning me-2"></i>Style Tips</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted d-block">Tip of the day:</small>
+                            <div class="fw-semibold">"Mix textures to add depth to monochrome outfits"</div>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Color combo:</small>
+                            <div class="fw-semibold">Navy Blue + Cream + Gold accents</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Upload Button -->
+    <div class="floating-upload">
+        <button class="floating-btn" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-magic me-2"></i>Share AI Generated Outfit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="upload-zone" onclick="document.getElementById('aiUpload').click()">
+                        <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                        <h5>Upload Your AI Generated Outfit</h5>
+                        <p class="text-muted">Click here or drag and drop your AI-styled look</p>
+                        <input type="file" id="aiUpload" accept="image/*" style="display: none;" onchange="previewImage(this, 'aiPreview')">
+                    </div>
+                    <div id="aiPreview" class="mt-3" style="display: none;">
+                        <img id="aiPreviewImg" class="img-fluid rounded" style="max-height: 300px;">
+                    </div>
+                    <div class="mt-3">
+                        <textarea class="form-control" rows="3" placeholder="Share your thoughts about this AI-generated outfit..."></textarea>
+                    </div>
+                    <div class="mt-3">
+                        <input type="text" class="form-control" placeholder="Add tags... (e.g., #AIGenerated #StreetStyle #Casual)">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn upload-btn">Share with Community</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Modal -->
+    <div class="modal fade" id="photoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-camera me-2"></i>Share Your Photo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="upload-zone" onclick="document.getElementById('photoUpload').click()">
+                        <i class="fas fa-camera fa-3x text-primary mb-3"></i>
+                        <h5>Upload Your Outfit Photo</h5>
+                        <p class="text-muted">Click here or drag and drop your photo</p>
+                        <input type="file" id="photoUpload" accept="image/*" style="display: none;" onchange="previewImage(this, 'photoPreview')">
+                    </div>
+                    <div id="photoPreview" class="mt-3" style="display: none;">
+                        <img id="photoPreviewImg" class="img-fluid rounded" style="max-height: 300px;">
+                    </div>
+                    <div class="mt-3">
+                        <textarea class="form-control" rows="3" placeholder="Tell us about your outfit..."></textarea>
+                    </div>
+                    <div class="mt-3">
+                        <input type="text" class="form-control" placeholder="Add tags... (e.g., #OOTD #DateNight #Casual)">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn upload-btn">Share with Community</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Like functionality
+        function toggleLike(button) {
+            const icon = button.querySelector('i');
+            const countSpan = button.querySelector('.like-count');
+            let count = parseInt(countSpan.textContent);
+            
+            button.classList.add('animated-like');
+            
+            if (button.classList.contains('liked')) {
+                button.classList.remove('liked');
+                icon.className = 'far fa-heart';
+                countSpan.textContent = count - 1;
+            } else {
+                button.classList.add('liked');
+                icon.className = 'fas fa-heart';
+                countSpan.textContent = count + 1;
+            }
+            
+            setTimeout(() => {
+                button.classList.remove('animated-like');
+            }, 600);
+        }
+
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                const posts = document.querySelectorAll('.post-card');
+                
+                posts.forEach(post => {
+                    if (filter === 'all' || post.getAttribute('data-category') === filter) {
+                        post.style.display = 'block';
+                        post.style.animation = 'fadeIn 0.5s ease-in';
+                    } else {
+                        post.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Image preview function
+        function previewImage(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById(previewId);
+                    const img = preview.querySelector('img');
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Drag and drop functionality
+        document.querySelectorAll('.upload-zone').forEach(zone => {
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            zone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const input = this.querySelector('input[type="file"]');
+                    input.files = files;
+                    
+                    const previewId = input.id === 'aiUpload' ? 'aiPreview' : 'photoPreview';
+                    previewImage(input, previewId);
+                }
+            });
+        });
+
+        // Add fade in animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,162 @@
+<!-- templates/wardrobe/add_item.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Wardrobe Display -->
+        <div class="col-md-8">
+            <h2 class="mb-4">My Wardrobe</h2>
+
+            <!-- Weather Widget -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Today's Weather in {{ weather_info.city }}</h5>
+                        <i class="fas fa-{{ weather_info.icon|default:'sun' }}"></i>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="display-4 me-3">{{ weather_info.temperature|floatformat:0 }}°</div>
+                        <div>
+                            <p class="mb-0">{{ weather_info.description }}</p>
+                            <small class="text-muted">
+                                {% if weather_info.temperature > 25 %}
+                                    Perfect for light clothing
+                                {% elif weather_info.temperature > 20 %}
+                                    Great for light layers
+                                {% elif weather_info.temperature > 15 %}
+                                    Consider a jacket
+                                {% else %}
+                                    Bundle up, it's cold!
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <small>Humidity</small>
+                            <p class="mb-0 fw-bold">{{ weather_info.humidity }}%</p>
+                        </div>
+                        <div>
+                            <small>Wind</small>
+                            <p class="mb-0 fw-bold">{{ weather_info.wind_speed|floatformat:0 }} km/h</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clothing Items -->
+            <div class="row">
+                {% for item in items %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ item.name }}</h5>
+                            <p class="card-text">
+                                {{ item.get_clothing_type_display }} | {{ item.get_color_display }}
+                            </p>
+                            <form method="post" action="{% url 'delete_item' item.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">Your wardrobe is empty. Add some clothing items!</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Upload Form -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Add New Clothing Item</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" name="name" placeholder="Enter item name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Image</label>
+                            <input type="file" class="form-control" name="image" accept="image/*" required id="id_image">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Detected Type</label>
+                            <input type="text" class="form-control" id="detected_type" value="{{ detected_type|default:'Unknown' }}" readonly>
+                            <input type="hidden" name="clothing_type" id="id_clothing_type" value="{{ detected_type|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Color</label>
+                            <input type="text" class="form-control" id="detected_color" value="{{ detected_color|default:'---' }}" readonly>
+                            <input type="hidden" name="color" id="id_color" value="{{ detected_color|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Formality</label>
+                            <select class="form-select" name="formality">
+                                <option value="casual" selected>Casual</option>
+                                <option value="business">Business</option>
+                                <option value="formal">Formal</option>
+                                <option value="sport">Sport</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Add to Wardrobe</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Items -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Recent Items</h5>
+                    {% for item in items|slice:":3" %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ item.name }} | {{ item.get_clothing_type_display }} | {{ item.get_color_display }}</span>
+                        <form method="post" action="{% url 'delete_item' item.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <div class="alert alert-info">No items yet</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('id_image').addEventListener('change', function(e) {
+    const form = document.getElementById('uploadForm');
+    const formData = new FormData();
+    formData.append('image', e.target.files[0]);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+    fetch('{% url "wardrobe_view" %}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.text())
+    .then(html => {
+        // This is a simplified approach - in a real app you'd want to use AJAX properly
+        document.open();
+        document.write(html);
+        document.close();
+    });
+});
+</script>
+{% endblock %}

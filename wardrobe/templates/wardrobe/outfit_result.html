@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Outfit - QuickFit{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border-radius: 15px 15px 0 0;
+        color: white;
+    }
+    
+    .avatar-container {
+        position: relative;
+        width: 300px;
+        height: 500px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .avatar-base {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        object-fit: cover;
+    }
+
+    .avatar-layer {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* Specific positioning for clothing types */
+    .avatar-layer.avatar-top {
+        top: 10%;
+        left: 15%;
+        width: 70%;
+        height: 40%;
+        z-index: 2;
+    }
+
+    .avatar-layer.avatar-bottom {
+        top: 50%;
+        left: 15%;
+        width: 70%;
+        height: 35%;
+        z-index: 2;
+    }
+
+    .avatar-layer.avatar-shoes {
+        top: 85%;
+        left: 25%;
+        width: 50%;
+        height: 15%;
+        z-index: 2;
+    }
+
+    .avatar-layer.avatar-outerwear {
+        top: 5%;
+        left: 10%;
+        width: 80%;
+        height: 45%;
+        z-index: 3;
+    }
+
+    .avatar-layer.avatar-accessory {
+        top: 5%;
+        left: 35%;
+        width: 30%;
+        height: 15%;
+        z-index: 4;
+    }
+
+    .weather-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        color: white;
+        border: none;
+    }
+    
+    .item-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .item-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .item-image {
+        height: 200px;
+        object-fit: cover;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .btn-action {
+        border-radius: 25px;
+        padding: 10px 25px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary.btn-action {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        border: none;
+    }
+    
+    .btn-primary.btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .outfit-stats {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="card mb-4">
+        <div class="card-header result-header text-center py-4">
+            <h2 class="mb-0">
+                <i class="fas fa-check-circle me-2"></i>
+                Your Perfect Outfit is Ready!
+            </h2>
+        </div>
+    </div>
+    
+    <!-- Weather Info -->
+    {% if weather_info %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="weather-info p-3">
+                <div class="row align-items-center text-center">
+                    <div class="col-md-3">
+                        <i class="fas fa-cloud-sun fa-2x mb-2"></i>
+                        <h6 class="mb-0">Weather</h6>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="mb-0">{{ weather_info.temperature }}°C</h3>
+                        <small>{{ weather_info.condition|title }}</small>
+                    </div>
+                    <div class="col-md-3">
+                        <i class="fas fa-map-marker-alt me-1"></i>
+                        <span>{{ weather_info.location }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        {% if weather_info.humidity %}
+                        <i class="fas fa-tint me-1"></i>
+                        <span>{{ weather_info.humidity }}% humidity</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Outfit Stats -->
+    <div class="outfit-stats mb-4">
+        <div class="row">
+            <div class="col-md-3 stat-item">
+                <i class="fas fa-tshirt stat-icon text-primary"></i>
+                <h6>{{ selected_items|length }} Item{{ selected_items|length|pluralize }}</h6>
+                <small class="text-muted">Selected for you</small>
+            </div>
+            <div class="col-md-3 stat-item">
+                <i class="fas fa-calendar-alt stat-icon text-success"></i>
+                <h6>{{ outfit.occasion|title }}</h6>
+                <small class="text-muted">Occasion</small>
+            </div>
+            <div class="col-md-3 stat-item">
+                <i class="fas fa-thermometer-half stat-icon text-info"></i>
+                <h6>{{ weather_info.temperature }}°C</h6>
+                <small class="text-muted">Temperature</small>
+            </div>
+            <div class="col-md-3 stat-item">
+                <i class="fas fa-star stat-icon text-warning"></i>
+                <h6>Perfect Match</h6>
+                <small class="text-muted">Weather & Occasion</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Avatar Display -->
+        <div class="col-lg-5 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0 text-center">
+                        <i class="fas fa-user-circle me-2"></i>
+                        Your Outfit Preview
+                    </h5>
+                </div>
+                <div class="card-body text-center py-4">
+                    <div class="avatar-container">
+                        <!-- Base avatar -->
+                        <img src="{% static 'images/avatar-base.png' %}" class="avatar-base" alt="Avatar base">
+                        
+                        <!-- Clothing layers -->
+                        {% for layer in avatar_layers %}
+                        <img src="{{ layer.image }}" 
+                             class="avatar-layer avatar-{{ layer.type }}"
+                             alt="{{ layer.type }}"
+                             onerror="this.style.display='none';">
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Outfit Items -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Outfit Items
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for item in selected_items %}
